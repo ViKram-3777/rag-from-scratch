@@ -1,3 +1,4 @@
 from app.models.document import Document, DocumentChunk, DocumentMetadata  # noqa: F401
+from app.models.indexing import ChunkEmbedding, EmbeddingJob, EmbeddingModel  # noqa: F401
 from app.models.knowledge_base import KnowledgeBase  # noqa: F401
 from app.models.user import Role, User  # noqa: F401
