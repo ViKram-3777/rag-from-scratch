@@ -1,0 +1,1 @@
+Retrieval augmented generation fetches relevant document chunks and gives them to a language model. This reduces made-up answers because the model can cite its sources.

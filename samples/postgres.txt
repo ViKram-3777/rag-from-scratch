@@ -1,0 +1,1 @@
+Postgres uses an index scan when the query planner expects few rows. A btree index speeds up lookups on a column. Without an index the database must read every row in the table.
