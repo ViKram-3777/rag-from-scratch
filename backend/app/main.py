@@ -2,7 +2,7 @@ import logging
 
 from fastapi import FastAPI
 
-from app.api import auth, documents, indexing, knowledge_bases
+from app.api import auth, documents, indexing, knowledge_bases, retrieval
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -11,6 +11,7 @@ app.include_router(auth.router)
 app.include_router(knowledge_bases.router)
 app.include_router(documents.router)
 app.include_router(indexing.router)
+app.include_router(retrieval.router)
 
 
 @app.get("/health")
