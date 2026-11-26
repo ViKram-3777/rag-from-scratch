@@ -4,3 +4,4 @@ from app.models.indexing import ChunkEmbedding, EmbeddingJob, EmbeddingModel  # 
 from app.models.knowledge_base import KnowledgeBase  # noqa: F401
 from app.models.sparse import ChunkTerm  # noqa: F401
 from app.models.user import Role, User  # noqa: F401
+from app.models.evaluation import EvalDataset, EvalQuestion, EvalResult, EvalRun  # noqa: F401
