@@ -1,11 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { ProtectedRoute } from './components/RouteGuards'
+import { ProtectedRoute, PublicOnly } from './components/RouteGuards'
 import { EmptyState } from './components/ui'
 import AppLayout from './layouts/AppLayout'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
+      <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/knowledge-bases" replace />} />
         <Route path="*" element={<EmptyState title="Page not found" />} />
