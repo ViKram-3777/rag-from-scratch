@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute, PublicOnly } from './components/RouteGuards'
 import { EmptyState } from './components/ui'
 import AppLayout from './layouts/AppLayout'
+import KnowledgeBasePage from './pages/KnowledgeBasePage'
 import KnowledgeBasesPage from './pages/KnowledgeBasesPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
@@ -14,6 +15,7 @@ export default function App() {
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/knowledge-bases" replace />} />
         <Route path="/knowledge-bases" element={<KnowledgeBasesPage />} />
+        <Route path="/knowledge-bases/:kbId" element={<KnowledgeBasePage />} />
         <Route path="*" element={<EmptyState title="Page not found" />} />
       </Route>
     </Routes>
