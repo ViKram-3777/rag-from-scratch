@@ -5,6 +5,7 @@ import AppLayout from './layouts/AppLayout'
 import KnowledgeBasePage from './pages/KnowledgeBasePage'
 import KnowledgeBasesPage from './pages/KnowledgeBasesPage'
 import LoginPage from './pages/LoginPage'
+import PlaygroundPage from './pages/PlaygroundPage'
 import RegisterPage from './pages/RegisterPage'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <Route index element={<Navigate to="/knowledge-bases" replace />} />
         <Route path="/knowledge-bases" element={<KnowledgeBasesPage />} />
         <Route path="/knowledge-bases/:kbId" element={<KnowledgeBasePage />} />
+        <Route path="/knowledge-bases/:kbId/playground" element={<PlaygroundPage />} />
         <Route path="*" element={<EmptyState title="Page not found" />} />
       </Route>
     </Routes>
