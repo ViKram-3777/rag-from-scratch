@@ -153,3 +153,65 @@ Tests use a deterministic mock LLM and the hashing embedder, so they need no mod
 ### Notes
 - After changing backend code, run `docker compose restart worker`. The API reloads by itself; the worker doesn't.
 - Scanned (image-only) PDFs are not supported, because there is no OCR.
+
+## Usage
+
+1. **Register** and sign in.
+2. **Create a knowledge base** and pick an embedding model (default `bge-small-en-v1.5`).
+3. **Upload documents.** Try the files in `samples/`. Choose a chunking strategy and watch the embedding progress.
+4. Open the **Playground** and ask questions. Try different answer modes, search methods, query strategies and rerankers.
+5. Open the **Pipeline Visualizer** to replay any question stage by stage, with timings.
+6. Open **Evaluate**: build a question set, click **Compare strategies**, and see which setup retrieves best on your documents.
+
+## Example questions (using `samples/`)
+
+| Question | What to expect |
+|---|---|
+| `How do I make sourdough bread?` | Cited answer from `bread.txt` |
+| `When does Postgres use an index scan?` | Cited answer from `postgres.txt` |
+| `Why do cats purr?` | Cited answer from `cats.txt` |
+| `How does retrieval augmented generation reduce made-up answers?` | Cited answer from `rag.txt` |
+| `btree` with method **sparse** | Exact keyword hit via BM25 |
+| `What is the capital of France?` | `insufficient_context`: the system abstains instead of guessing |
+
+## API example (PowerShell)
+
+```powershell
+$api = "http://localhost:8000/api"
+
+# Register and log in
+Invoke-RestMethod "$api/auth/register" -Method Post -ContentType "application/json" `
+  -Body '{"email":"demo@example.com","password":"a-long-password-1"}'
+$token = (Invoke-RestMethod "$api/auth/login" -Method Post `
+  -Body @{ username = "demo@example.com"; password = "a-long-password-1" }).access_token
+$h = @{ Authorization = "Bearer $token" }
+
+# Create a knowledge base and upload a document
+$kb = Invoke-RestMethod "$api/knowledge-bases" -Method Post -Headers $h `
+  -ContentType "application/json" -Body '{"name":"demo"}'
+curl.exe -s -H "Authorization: Bearer $token" -F "file=@samples/postgres.txt" "$api/knowledge-bases/$($kb.id)/documents"
+
+# Ask a question (wait a few seconds for embedding to finish first)
+$body = @{ query = "When does Postgres use an index scan?"; mode = "standard"; method = "hybrid" } | ConvertTo-Json
+$r = Invoke-RestMethod "$api/knowledge-bases/$($kb.id)/ask" -Method Post -Headers $h `
+  -ContentType "application/json" -Body $body
+$r.status; $r.answer
+```
+
+Other useful request options for `/ask`:
+- `"mode": "self_rag"` or `"crag"`
+- `"strategy": "multi_query"`, `"hyde"` or `"auto"`
+- `"rerank": "lexical-overlap"`
+- `"self_query": true`
+- `"top_k": 8`
+
+The full API reference is at http://localhost:8000/docs.
+
+## Limitations
+
+- No OCR for scanned PDFs.
+- BM25 doesn't stem words ("run" doesn't match "running"); dense search covers this.
+- SQL and graph-style questions are detected but fall back to text search.
+- CRAG searches only the knowledge base; there is no web fallback.
+- Evaluation labels relevance per document, not per passage.
+- LLM-judged scores depend on the judge model, and `llama3.2:3b` is small.
