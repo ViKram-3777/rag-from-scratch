@@ -131,3 +131,25 @@ npm run dev
 ```
 
 Open http://localhost:5173.
+
+## Running the tests
+
+> ⚠️ The backend test setup **drops all tables**. Always point it at a separate `rag_test` database,
+> never your real one.
+
+```bash
+docker compose exec db createdb -U rag rag_test
+docker compose exec -T -e DATABASE_URL=postgresql+psycopg://rag:<password>@db:5432/rag_test backend python -m pytest -q
+```
+
+Replace `<password>` with your `POSTGRES_PASSWORD`.
+
+```bash
+npm --prefix frontend test
+```
+
+Tests use a deterministic mock LLM and the hashing embedder, so they need no model downloads or Ollama.
+
+### Notes
+- After changing backend code, run `docker compose restart worker`. The API reloads by itself; the worker doesn't.
+- Scanned (image-only) PDFs are not supported, because there is no OCR.
