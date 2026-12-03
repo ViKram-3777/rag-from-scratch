@@ -83,3 +83,51 @@ backend/tests/       pytest suite
 frontend/src/        pages, components, hooks, typed API client
 samples/             small test documents
 ```
+
+## Setup
+
+### Prerequisites
+- Docker Desktop
+- Node.js 20+
+- [Ollama](https://ollama.com) running on the host, with the model pulled:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+### 1. Configure the environment
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+- Set `POSTGRES_PASSWORD`.
+- Set `SECRET_KEY` to a long random value. You can generate one with:
+  `python -c "import secrets; print(secrets.token_urlsafe(64))"`
+- To use a hosted LLM instead of Ollama, set `LLM_PROVIDER` (`openai` or `anthropic`), `LLM_MODEL` and
+  `LLM_API_KEY`. Set the `LLM_*_PRICE_PER_MTOK` values to get cost estimates.
+
+`.env` is git-ignored. Never commit it.
+
+### 2. Start the backend
+
+```bash
+docker compose up -d
+```
+
+This starts Postgres + pgvector, Redis, the API (which runs `alembic upgrade head` first) and the
+worker. The first embedding job downloads the embedding model into the `hf_cache` volume.
+
+- API: http://localhost:8000
+- Interactive API docs: http://localhost:8000/docs
+
+### 3. Start the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
